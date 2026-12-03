@@ -287,3 +287,21 @@ fn seven_operations_render_client_and_server() {
         at += found + part.len();
     }
 }
+
+#[test]
+fn client_v2_manifest_lists_tokio() {
+    const CLIENT_MANIFEST: &str = include_str!("../../templates/client_v2_Cargo.toml.txt");
+    const CLIENT_LOCK: &str = include_str!("../../templates/client_v2_Cargo.lock.txt");
+    let tokio_line = CLIENT_MANIFEST
+        .lines()
+        .find(|line| line.starts_with("tokio = "))
+        .unwrap_or_else(|| panic!("no tokio line in client manifest:\n{CLIENT_MANIFEST}"));
+    assert!(tokio_line.contains("\"rt\""), "{tokio_line}");
+    assert!(tokio_line.contains("\"time\""), "{tokio_line}");
+
+    let root = CLIENT_LOCK
+        .split("\n[[package]]\n")
+        .find(|block| block.contains("name = \"{{PACKAGE}}\""))
+        .unwrap_or_else(|| panic!("no root package block in client lock"));
+    assert!(root.lines().any(|line| line == " \"tokio\","), "{root}");
+}
