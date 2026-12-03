@@ -170,22 +170,59 @@ fn server_keeps_aliases_and_argument_names() {
 fn core_pins_match_manifest() {
     const MANIFEST: &str = include_str!("../../Cargo.toml");
     for line in [
-        "openapi-codegen = { git = \"https://github.com/faberline/core\", tag = \"v0.5.2\" }",
-        "server-lifecycle = { git = \"https://github.com/faberline/core\", tag = \"v0.5.2\" }",
-        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.5.2\" }",
+        "openapi-codegen = { git = \"https://github.com/faberline/core\", tag = \"v0.6.1\" }",
+        "server-lifecycle = { git = \"https://github.com/faberline/core\", tag = \"v0.6.1\" }",
+        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.6.1\" }",
     ] {
         assert!(MANIFEST.contains(line), "missing `{line}` in Cargo.toml");
     }
     assert!(
-        SERVER_CARGO.contains("tag = \"v0.5.2\" }"),
+        SERVER_CARGO.contains("tag = \"v0.6.1\" }"),
         "{SERVER_CARGO}"
+    );
+}
+
+#[test]
+fn no_core_pin_is_left_at_v0_5_2() {
+    const TEXTS: [(&str, &str); 6] = [
+        ("Cargo.toml", include_str!("../../Cargo.toml")),
+        (
+            "reference/order/Cargo.toml",
+            include_str!("../../reference/order/Cargo.toml"),
+        ),
+        (
+            "templates/server_Cargo.toml.txt",
+            include_str!("../../templates/server_Cargo.toml.txt"),
+        ),
+        (
+            "templates/resource/Cargo.toml.txt",
+            include_str!("../../templates/resource/Cargo.toml.txt"),
+        ),
+        (
+            "templates/resource/Cargo.lock.txt",
+            include_str!("../../templates/resource/Cargo.lock.txt"),
+        ),
+        ("Cargo.lock", include_str!("../../Cargo.lock")),
+    ];
+    for (name, text) in TEXTS {
+        for line in text.lines() {
+            assert!(
+                !(line.contains("faberline/core") && line.contains("v0.5.2")),
+                "{name} still pins core v0.5.2: `{line}`"
+            );
+        }
+    }
+    assert!(
+        include_str!("../../templates/resource/Cargo.lock.txt")
+            .contains("faberline/core?tag=v0.6.1#"),
+        "resource lock does not pin core v0.6.1"
     );
 }
 
 #[test]
 fn server_uses_core_error_envelope() {
     assert!(SERVER_CARGO.contains(
-        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.5.2\" }"
+        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.6.1\" }"
     ));
     let files = ok(assemble_server(&ok(compile_prompt_v2(&value(PROMPT_V2)))));
     let lib = &files["src/lib.rs"];
@@ -249,4 +286,22 @@ fn seven_operations_render_client_and_server() {
             .unwrap_or_else(|| panic!("golden part missing or out of order:\n{part}"));
         at += found + part.len();
     }
+}
+
+#[test]
+fn client_v2_manifest_lists_tokio() {
+    const CLIENT_MANIFEST: &str = include_str!("../../templates/client_v2_Cargo.toml.txt");
+    const CLIENT_LOCK: &str = include_str!("../../templates/client_v2_Cargo.lock.txt");
+    let tokio_line = CLIENT_MANIFEST
+        .lines()
+        .find(|line| line.starts_with("tokio = "))
+        .unwrap_or_else(|| panic!("no tokio line in client manifest:\n{CLIENT_MANIFEST}"));
+    assert!(tokio_line.contains("\"rt\""), "{tokio_line}");
+    assert!(tokio_line.contains("\"time\""), "{tokio_line}");
+
+    let root = CLIENT_LOCK
+        .split("\n[[package]]\n")
+        .find(|block| block.contains("name = \"{{PACKAGE}}\""))
+        .unwrap_or_else(|| panic!("no root package block in client lock"));
+    assert!(root.lines().any(|line| line == " \"tokio\","), "{root}");
 }
