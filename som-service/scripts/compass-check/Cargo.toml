@@ -6,7 +6,7 @@ publish = false
 
 # Exploration of #311. Not a gate, not a dependency of som-service or of a generated crate.
 [dependencies]
-compass = { git = "https://github.com/faberline/core.git", tag = "v0.5.2" }
+compass = { git = "https://github.com/faberline/core.git", tag = "v0.6.1" }
 som-service = { path = "../.." }
 serde_json = "=1.0.151"
 

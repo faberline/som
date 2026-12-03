@@ -1,4 +1,4 @@
-//! Exploration of #311: runs the compass parser (core tag v0.5.2) on the
+//! Exploration of #311: runs the compass parser (run at core tag v0.5.2; the crate now pins v0.6.1) on the
 //! generated Customer crate and on five damaged copies of it. It checks the
 //! layers, the dependency direction and the named public symbols, and prints
 //! the counts. It is not a gate: exit 0 means the tool ran, not that the
