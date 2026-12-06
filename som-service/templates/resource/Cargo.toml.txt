@@ -6,11 +6,11 @@ publish = false
 
 [dependencies]
 axum = "=0.8.9"
-metrics-prometheus = { git = "https://github.com/faberline/core", tag = "v0.6.3" }
-server-lifecycle = { git = "https://github.com/faberline/core", tag = "v0.6.3" }
-service-auth = { git = "https://github.com/faberline/core", tag = "v0.6.3" }
-service-http = { git = "https://github.com/faberline/core", tag = "v0.6.3" }
-service-observability = { git = "https://github.com/faberline/core", tag = "v0.6.3" }
+metrics-prometheus = { git = "https://github.com/faberline/core", tag = "v0.6.4" }
+server-lifecycle = { git = "https://github.com/faberline/core", tag = "v0.6.4" }
+service-auth = { git = "https://github.com/faberline/core", tag = "v0.6.4" }
+service-http = { git = "https://github.com/faberline/core", tag = "v0.6.4" }
+service-observability = { git = "https://github.com/faberline/core", tag = "v0.6.4" }
 serde_json = "=1.0.151"
 tokio = { version = "=1.53.3", features = ["time"] }
 time = { version = "=0.3.55", features = ["formatting", "parsing"] }

@@ -170,14 +170,14 @@ fn server_keeps_aliases_and_argument_names() {
 fn core_pins_match_manifest() {
     const MANIFEST: &str = include_str!("../../Cargo.toml");
     for line in [
-        "openapi-codegen = { git = \"https://github.com/faberline/core\", tag = \"v0.6.3\" }",
-        "server-lifecycle = { git = \"https://github.com/faberline/core\", tag = \"v0.6.3\" }",
-        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.6.3\" }",
+        "openapi-codegen = { git = \"https://github.com/faberline/core\", tag = \"v0.6.4\" }",
+        "server-lifecycle = { git = \"https://github.com/faberline/core\", tag = \"v0.6.4\" }",
+        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.6.4\" }",
     ] {
         assert!(MANIFEST.contains(line), "missing `{line}` in Cargo.toml");
     }
     assert!(
-        SERVER_CARGO.contains("tag = \"v0.6.3\" }"),
+        SERVER_CARGO.contains("tag = \"v0.6.4\" }"),
         "{SERVER_CARGO}"
     );
 }
@@ -214,8 +214,8 @@ fn no_core_pin_is_left_at_v0_5_2() {
     }
     assert!(
         include_str!("../../templates/resource/Cargo.lock.txt")
-            .contains("faberline/core?tag=v0.6.3#"),
-        "resource lock does not pin core v0.6.3"
+            .contains("faberline/core?tag=v0.6.4#"),
+        "resource lock does not pin core v0.6.4"
     );
 }
 
@@ -284,9 +284,41 @@ fn no_core_pin_is_left_at_v0_6_2() {
 }
 
 #[test]
+fn no_core_pin_is_left_at_v0_6_3() {
+    const TEXTS: [(&str, &str); 6] = [
+        ("Cargo.toml", include_str!("../../Cargo.toml")),
+        (
+            "reference/order/Cargo.toml",
+            include_str!("../../reference/order/Cargo.toml"),
+        ),
+        (
+            "templates/server_Cargo.toml.txt",
+            include_str!("../../templates/server_Cargo.toml.txt"),
+        ),
+        (
+            "templates/resource/Cargo.toml.txt",
+            include_str!("../../templates/resource/Cargo.toml.txt"),
+        ),
+        (
+            "templates/resource/Cargo.lock.txt",
+            include_str!("../../templates/resource/Cargo.lock.txt"),
+        ),
+        ("Cargo.lock", include_str!("../../Cargo.lock")),
+    ];
+    for (name, text) in TEXTS {
+        for line in text.lines() {
+            assert!(
+                !(line.contains("faberline/core") && line.contains("v0.6.3")),
+                "{name} still pins core v0.6.3: `{line}`"
+            );
+        }
+    }
+}
+
+#[test]
 fn server_uses_core_error_envelope() {
     assert!(SERVER_CARGO.contains(
-        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.6.3\" }"
+        "service-http = { git = \"https://github.com/faberline/core\", tag = \"v0.6.4\" }"
     ));
     let files = ok(assemble_server(&ok(compile_prompt_v2(&value(PROMPT_V2)))));
     let lib = &files["src/lib.rs"];
