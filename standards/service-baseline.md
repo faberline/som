@@ -41,7 +41,7 @@ Every row of the Decisions table names its proof test. Each generated API has on
 
 ## Core mapping
 
-Checked at core tag v0.5.2 (commit 461794b2a95b9e911b62e70baa2ec1342dcb0f86), the tag that som-service pinned when this table was checked. som-service now pins v0.6.2; the table is not checked again at v0.6.1 (core adds items only: see the issue som#337).
+Checked at core tag v0.5.2 (commit 461794b2a95b9e911b62e70baa2ec1342dcb0f86), the tag that som-service pinned when this table was checked. som-service now pins v0.6.3; the table is not checked again at v0.6.1 (core adds items only: see the issue som#337).
 
 | Decision | Core crate and item | File at tag v0.5.2 | Status |
 |---|---|---|---|
