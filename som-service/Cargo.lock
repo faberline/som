@@ -363,7 +363,7 @@ checksum = "1c133bc6a41be0d194c306b5506d15e6feeea7b1d6604bd3f8310dfb2ca96486"
 [[package]]
 name = "cli-std"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "anyhow",
  "flate2",
@@ -1148,7 +1148,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "metrics-prometheus"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 
 [[package]]
 name = "mime"
@@ -1260,7 +1260,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 [[package]]
 name = "openapi-codegen"
 version = "0.5.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "anyhow",
  "cli-std",
@@ -1924,7 +1924,7 @@ dependencies = [
 [[package]]
 name = "server-http"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "axum",
  "rustls",
@@ -1940,7 +1940,7 @@ dependencies = [
 [[package]]
 name = "server-lifecycle"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "thiserror",
  "tokio",
@@ -1950,7 +1950,7 @@ dependencies = [
 [[package]]
 name = "server-tcp"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "server-lifecycle",
  "socket2",
@@ -1962,7 +1962,7 @@ dependencies = [
 [[package]]
 name = "service-auth"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -1982,7 +1982,7 @@ dependencies = [
 [[package]]
 name = "service-http"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "anyhow",
  "axum",
@@ -2010,7 +2010,7 @@ dependencies = [
 [[package]]
 name = "service-observability"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "anyhow",
  "http",
@@ -2603,7 +2603,7 @@ dependencies = [
 [[package]]
 name = "transport-h2c"
 version = "0.1.0"
-source = "git+https://github.com/faberline/core?tag=v0.6.3#7f701afef80406aff4cd65110adb62a5146c229a"
+source = "git+https://github.com/faberline/core?tag=v0.6.4#087520b57b83a472632b0ed145f78bf4d1169e07"
 dependencies = [
  "axum",
  "bytes",

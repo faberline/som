@@ -2,7 +2,7 @@
 
 Exploration only. The tool is not a gate, not in CI, and not a dependency of
 `som-service` or of a generated crate. Compass was run at the core tag `v0.5.2`
-(commit `461794b2`); the crate now pins `v0.6.3`. The tool's own lock is `scripts/compass-check/Cargo.lock`;
+(commit `461794b2`); the crate now pins `v0.6.4`. The tool's own lock is `scripts/compass-check/Cargo.lock`;
 `cargo deny` runs in the workspace only, so it does not check that lock.
 
 ## What compass found
@@ -24,7 +24,7 @@ Output of `cargo run --manifest-path scripts/compass-check/Cargo.toml --release`
 - False findings: 0 (the clean crate gives none).
 - Missed defects: 0.
 - Compass work: 60 ms for six crates (`compass_ms`); 75 ms for the whole run (`total_ms`).
-- Compass tag: `v0.5.2` at the run; the crate now pins `v0.6.3`.
+- Compass tag: `v0.5.2` at the run; the crate now pins `v0.6.4`.
 
 The sample is small: five seeded defects, each one edit of the clean crate. The
 checks are plain: the layer file exists, a `use crate::<layer>` line in the
