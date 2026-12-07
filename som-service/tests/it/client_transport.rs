@@ -77,7 +77,7 @@ path = "lib.rs"
 
 [dev-dependencies]
 client = { package = "generated_defer_transport", path = "../client" }
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 tokio = { version = "=1.54.1", features = ["rt", "macros"] }
 "#;
 
