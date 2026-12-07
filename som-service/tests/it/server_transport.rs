@@ -89,7 +89,7 @@ path = "lib.rs"
 [dev-dependencies]
 client = { package = "defer_client", path = "../client" }
 server = { package = "defer_client_server", path = "../server" }
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 tokio = { version = "=1.53.1", features = ["net", "rt-multi-thread"] }
 "#;
 

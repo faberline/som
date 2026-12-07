@@ -8,6 +8,6 @@ publish = false
 [dependencies]
 compass = { git = "https://github.com/faberline/core.git", tag = "v0.6.4" }
 som-service = { path = "../.." }
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 
 [workspace]

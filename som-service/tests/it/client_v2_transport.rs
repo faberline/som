@@ -75,7 +75,7 @@ path = "lib.rs"
 
 [dev-dependencies]
 client = { package = "generated_defer_v2", path = "../client" }
-serde_json = "=1.0.151"
+serde_json = "=1.0.157"
 "#;
 
 // Independent requests, responses and expected bytes for the generated blocking
