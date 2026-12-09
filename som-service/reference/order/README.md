@@ -89,17 +89,17 @@ The 37 decisions of the standard catalog (`standards/`), each with the test that
 ## How to change
 
 ### Add a field with a constraint
-Add the field to `Order` and to `OrderInput`, read and check it in `parse_input`, copy it in `create` and `replace`, and return it in `to_json`.
-Files: `src/domain/order.rs`
+Add the field to `Order` and to `OrderInput`, read and check it in `parse_input`, copy it in `create` and `replace`, and return it in `to_json`. Put it after the last field. Add it to both schemas of `openapi.json` (the served file must equal it) and to the `curl` bodies of `README.md`; add it to the field lists of `tests/it/fixture.rs`.
+Files: `src/domain/order.rs`, `openapi.json`, `README.md`
 Decisions: 7, 8, 9
 
 ### Add a filter to the list
-Add the key to `ListQuery`, read it in `list` with `400` for an unknown value, and keep only the matching items in `list_page`.
-Files: `src/application/store.rs`, `src/infrastructure/memory_store.rs`, `src/interfaces/routes.rs`
+Add the key to `ListQuery`, read it in `list` with `400` for an unknown value, and keep only the matching items in `list_page`. Add the key to the `list` parameters of `openapi.json`.
+Files: `src/application/store.rs`, `src/infrastructure/memory_store.rs`, `src/interfaces/routes.rs`, `openapi.json`
 Decisions: 14, 20
 
 ### Replace the in-memory store
-Write a second type that implements `OrderStore`, and build the router with it; the handlers do not change.
+Write a second type that implements `OrderStore`, and build the router with it; the handlers do not change. Keep `MemoryStore` and its tests. Switch `app`, `app_with_clock` and `seed` in `tests/it/common.rs` to the new type.
 Files: `src/infrastructure/vec_store.rs`, `src/infrastructure/mod.rs` (new: vec_store.rs)
 Decisions: none
 

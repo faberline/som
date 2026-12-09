@@ -355,6 +355,30 @@ fn emitted_readme_keeps_the_reference_text_for_order() {
     assert_eq!(curl_lines(readme).len(), 5, "one curl line per operation");
 }
 
+/// Issue #307: a field and a filter also change `openapi.json`, so the "How to change"
+/// section lists it, and the store change names the test helpers.
+#[test]
+fn emitted_readme_how_to_change_lists_openapi_and_helpers() {
+    let files = emit(&value(CUSTOMER));
+    let readme = emitted_file(&files, "README.md");
+    let section = &readme[readme.find("## How to change").expect("how to change")..];
+    let files_lines: Vec<&str> = section
+        .lines()
+        .filter(|l| l.starts_with("Files:"))
+        .collect();
+    assert_eq!(files_lines.len(), 5);
+    for i in [0, 1] {
+        assert!(
+            files_lines[i].contains("`openapi.json`"),
+            "Files line {i} lacks openapi.json: {}",
+            files_lines[i]
+        );
+    }
+    assert!(files_lines[0].contains("`README.md`"));
+    assert!(section.contains("`tests/it/common.rs`"));
+    assert!(section.contains("Keep `MemoryStore`"));
+}
+
 #[test]
 fn emitted_readme_cancel_names_no_status_without_an_enum_field() {
     let files = emit(&resource_prompt(
