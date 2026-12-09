@@ -170,7 +170,7 @@ fn readme_rows_equal_the_catalog() {
 }
 
 /// Issue #296: the README has a `## How to change` section with the five changes, in
-/// order; each has one `Files:` line that names 1 to 3 existing files of the crate.
+/// order; each has one `Files:` line that names 1 to 4 existing files of the crate.
 #[test]
 fn readme_how_to_change_has_the_five_changes() {
     const TITLES: [&str; 5] = [
@@ -223,14 +223,14 @@ fn readme_how_to_change_has_the_five_changes() {
     }
 }
 
-/// Checks one `Files:` line of a `## How to change` section: 1 to 3 backticked paths,
-/// each under `src/`. A path is a file of the crate, or, when the line also has the
+/// Checks one `Files:` line of a `## How to change` section: 1 to 4 backticked paths,
+/// each under `src/`, or `openapi.json`, or `README.md`. A path is a file of the crate, or, when the line also has the
 /// word `new` outside backticks, a `.rs` file whose parent directory exists (issue #296).
 fn check_files_line(title: &str, line: &str, crate_dir: &Path) -> Result<(), String> {
     let paths: Vec<&str> = line.split('`').skip(1).step_by(2).collect();
-    if !(1..=3).contains(&paths.len()) {
+    if !(1..=4).contains(&paths.len()) {
         return Err(format!(
-            "section `{title}`: `Files:` lists {} paths, expected 1 to 3",
+            "section `{title}`: `Files:` lists {} paths, expected 1 to 4",
             paths.len()
         ));
     }
@@ -239,6 +239,14 @@ fn check_files_line(title: &str, line: &str, crate_dir: &Path) -> Result<(), Str
         .split(|c: char| !c.is_ascii_alphanumeric())
         .any(|w| w == "new");
     for p in paths {
+        if matches!(p, "openapi.json" | "README.md") {
+            if crate_dir.join(p).is_file() {
+                continue;
+            }
+            return Err(format!(
+                "section `{title}`: `{p}` is not a file of the crate"
+            ));
+        }
         if !p.starts_with("src/") {
             return Err(format!("section `{title}`: path `{p}` is not under src/"));
         }
@@ -261,11 +269,11 @@ fn check_files_line(title: &str, line: &str, crate_dir: &Path) -> Result<(), Str
 fn readme_how_to_change_new_file_needs_the_word_new() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
     assert!(
-        check_files_line("t", "Files: `src/infrastructure/vec_store.rs`", dir).is_err(),
+        check_files_line("t", "Files: `src/infrastructure/nope_store.rs`", dir).is_err(),
         "a missing file without `(new)` is refused"
     );
     assert!(
-        check_files_line("t", "Files: `src/infrastructure/vec_store.rs` (new)", dir).is_ok(),
+        check_files_line("t", "Files: `src/infrastructure/nope_store.rs` (new)", dir).is_ok(),
         "a new .rs file marked `(new)` in an existing directory is allowed"
     );
     assert!(
