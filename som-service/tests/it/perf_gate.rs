@@ -19,7 +19,7 @@ struct Workload {
 
 const FULL: Workload = Workload {
     per_fixture: 200,
-    rounds: 3,
+    rounds: 5,
     warmup: 200,
     soak: 3000,
 };
@@ -75,6 +75,35 @@ fn percentile(sorted: &[f64], p: f64) -> f64 {
 
 fn round2(x: f64) -> f64 {
     (x * 100.0).round() / 100.0
+}
+
+/// Median of `values` (the middle one; the mean of the two middle ones for an even count).
+fn median(values: &[f64]) -> f64 {
+    let mut sorted = values.to_vec();
+    sorted.sort_by(|a, b| a.partial_cmp(b).expect("finite value"));
+    let n = sorted.len();
+    if n % 2 == 1 {
+        sorted[n / 2]
+    } else {
+        (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
+    }
+}
+
+/// One round of one route: requests per second, p50 and p99 in ms.
+struct Round {
+    rps: f64,
+    p50_ms: f64,
+    p99_ms: f64,
+}
+
+/// Each metric is the median over the rounds, so one slow round does not decide.
+fn summarize(rounds: &[Round]) -> Value {
+    let of = |f: fn(&Round) -> f64| median(&rounds.iter().map(f).collect::<Vec<_>>());
+    json!({
+        "rps": round2(of(|r| r.rps)),
+        "p50_ms": round2(of(|r| r.p50_ms)),
+        "p99_ms": round2(of(|r| r.p99_ms)),
+    })
 }
 
 fn num(v: &Value) -> f64 {
@@ -133,7 +162,7 @@ async fn measure(w: &Workload) -> Value {
             &[assemble_bodies[0].clone(), assemble_bodies[1].clone()],
         ),
     ] {
-        let mut best: Option<(f64, Vec<f64>)> = None;
+        let mut rounds = Vec::new();
         for _ in 0..w.rounds {
             let mut latencies = Vec::new();
             let started = Instant::now();
@@ -143,20 +172,14 @@ async fn measure(w: &Workload) -> Value {
                 }
             }
             let rps = latencies.len() as f64 / started.elapsed().as_secs_f64();
-            if best.as_ref().is_none_or(|(b, _)| rps > *b) {
-                latencies.sort_by(|a, b| a.partial_cmp(b).expect("finite latency"));
-                best = Some((rps, latencies));
-            }
+            latencies.sort_by(|a, b| a.partial_cmp(b).expect("finite latency"));
+            rounds.push(Round {
+                rps,
+                p50_ms: percentile(&latencies, 0.50),
+                p99_ms: percentile(&latencies, 0.99),
+            });
         }
-        let (rps, latencies) = best.expect("at least one round");
-        routes.insert(
-            route.to_string(),
-            json!({
-                "rps": round2(rps),
-                "p50_ms": round2(percentile(&latencies, 0.50)),
-                "p99_ms": round2(percentile(&latencies, 0.99)),
-            }),
-        );
+        routes.insert(route.to_string(), summarize(&rounds));
     }
 
     // compile, compile, assemble, assemble
@@ -312,6 +335,68 @@ fn check_scales_with_calibration() {
         measured[route]["p99_ms"] = json!(num(&base["p99_ms"]) * 2.0);
     }
     assert!(check(&b, &measured).is_ok(), "{:?}", check(&b, &measured));
+}
+
+#[test]
+fn median_odd_and_even() {
+    assert_eq!(median(&[3.0, 1.0, 2.0]), 2.0);
+    assert_eq!(median(&[4.0, 1.0, 3.0, 2.0]), 2.5);
+    assert_eq!(median(&[7.0]), 7.0);
+}
+
+fn five_rounds(p50: [f64; 5], rps: [f64; 5], p99: f64) -> Vec<Round> {
+    (0..5)
+        .map(|i| Round {
+            rps: rps[i],
+            p50_ms: p50[i],
+            p99_ms: p99,
+        })
+        .collect()
+}
+
+#[test]
+fn summarize_ignores_one_slow_round() {
+    let rounds = five_rounds(
+        [0.64, 0.65, 0.66, 0.67, 1.50],
+        [1600.0, 1590.0, 1580.0, 1570.0, 900.0],
+        0.9,
+    );
+    let s = summarize(&rounds);
+    assert_eq!(s["p50_ms"], json!(0.66));
+    assert_eq!(s["rps"], json!(1580.0));
+
+    let b = fixed_baseline();
+    let slow = five_rounds(
+        [1.0, 1.01, 1.02, 1.03, 3.0],
+        [1000.0, 990.0, 980.0, 970.0, 400.0],
+        2.0,
+    );
+    let mut measured = b.clone();
+    measured["compile"] = summarize(&slow);
+    let result = check(&b, &measured);
+    assert!(result.is_ok(), "{result:?}");
+}
+
+#[test]
+fn summarize_rejects_a_real_slowdown() {
+    let b = fixed_baseline();
+    let slow = five_rounds(
+        [1.3, 1.3, 1.3, 1.3, 0.9],
+        [700.0, 700.0, 700.0, 700.0, 1100.0],
+        2.0,
+    );
+    let mut measured = b.clone();
+    measured["compile"] = summarize(&slow);
+    let errors =
+        check(&b, &measured).expect_err("a real slowdown must fail despite one fast round");
+    assert!(
+        errors.iter().any(|e| e.contains("compile.rps")),
+        "{errors:?}"
+    );
+    assert!(
+        errors.iter().any(|e| e.contains("compile.p50_ms")),
+        "{errors:?}"
+    );
 }
 
 #[tokio::test(flavor = "multi_thread")]
