@@ -36,6 +36,15 @@ There is no environment variable.
 A body over the limit gets HTTP 413 and the error code `REQUEST_TOO_LARGE`
 in the error envelope.
 
+## Logs
+
+`serve` writes one line to stderr for each request, in this format:
+
+`request method=<method> path=<path> status=<status>`
+
+For example: `request method=POST path=/compile status=400`.
+The body, the headers and the query are never logged.
+
 ## Runbook
 
 ### Port in use

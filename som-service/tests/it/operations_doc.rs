@@ -1,6 +1,7 @@
 //! OPERATIONS.md: every shell command of the document is run by scripts/quickstart.sh or by
 //! this test, every flag of the CLI is documented, and the body limits are the ones the code uses (#206).
 use serde_json::Value;
+use std::io::{Read, Write};
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
@@ -267,4 +268,101 @@ async fn oversize_body_is_rejected() {
         .await
         .expect("post compile body at the limit");
     assert_eq!(response.status(), reqwest::StatusCode::BAD_REQUEST);
+}
+
+/// Starts `serve` with stderr piped, sends each raw HTTP request on its own connection, stops the
+/// server and returns its stderr. The guard stops the server also when an assert fails.
+fn serve_and_request(raw_requests: &[&str]) -> String {
+    let port = std::net::TcpListener::bind(("127.0.0.1", 0))
+        .expect("bind a free port")
+        .local_addr()
+        .expect("local address")
+        .port();
+    let mut server = ChildGuard(
+        Command::new(BIN)
+            .args(["serve", "--port", &port.to_string()])
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("spawn som-service serve"),
+    );
+    let started = Instant::now();
+    while std::net::TcpStream::connect(("127.0.0.1", port)).is_err() {
+        assert!(
+            started.elapsed() < Duration::from_secs(5),
+            "the server did not start on port {port}"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    for raw in raw_requests {
+        let mut stream = std::net::TcpStream::connect(("127.0.0.1", port)).expect("connect");
+        stream.write_all(raw.as_bytes()).expect("send the request");
+        let mut response = String::new();
+        stream
+            .read_to_string(&mut response)
+            .expect("read the response");
+    }
+    server.0.kill().expect("stop the server");
+    server.0.wait().expect("wait for the server");
+    let mut stderr = String::new();
+    server
+        .0
+        .stderr
+        .take()
+        .expect("piped stderr")
+        .read_to_string(&mut stderr)
+        .expect("read stderr");
+    stderr
+}
+
+#[test]
+fn serve_logs_one_line_for_each_request() {
+    let stderr = serve_and_request(&[
+        "POST /compile HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: 1\r\nConnection: close\r\n\r\n{",
+        "GET /nope HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n",
+    ]);
+    assert!(
+        stderr.contains("request method=POST path=/compile status=400"),
+        "stderr: {stderr}"
+    );
+    assert!(
+        stderr.contains("request method=GET path=/nope status=404"),
+        "stderr: {stderr}"
+    );
+    let request_lines = stderr
+        .lines()
+        .filter(|line| line.starts_with("request method="))
+        .count();
+    assert_eq!(request_lines, 2, "one line for each request: {stderr}");
+}
+
+#[test]
+fn serve_log_never_holds_the_request_body() {
+    let body = r#"{"secret-marker-91":1}"#;
+    let request = format!(
+        "POST /compile HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    let stderr = serve_and_request(&[request.as_str()]);
+    assert!(
+        stderr.contains("request method=POST path=/compile status="),
+        "stderr: {stderr}"
+    );
+    assert!(
+        !stderr.contains("secret-marker-91"),
+        "the log holds the request body: {stderr}"
+    );
+}
+
+#[test]
+fn operations_doc_describes_logs() {
+    let doc = read("OPERATIONS.md");
+    assert!(
+        doc.contains("## Logs"),
+        "OPERATIONS.md must have the section `## Logs`"
+    );
+    assert!(
+        doc.contains("request method="),
+        "OPERATIONS.md must show the log line `request method=`"
+    );
 }

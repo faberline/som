@@ -63,9 +63,25 @@ pub fn openapi_json() -> String {
             "/assemble":{"post":{"responses":{"200":{"description":"Rendered files."}}}}}})
     .to_string()
 }
+async fn log_request(
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let method = request.method().clone();
+    let path = request.uri().path().to_owned();
+    let response = next.run(request).await;
+    let status = response.status().as_u16();
+    use std::io::Write as _;
+    let _ = writeln!(
+        std::io::stderr(),
+        "request method={method} path={path} status={status}"
+    );
+    response
+}
 pub fn router() -> Router {
     standard_probe_routes_canonical_json(Arc::new(DrainController::new()), None, openapi_json)
         .merge(data_routes())
+        .layer(axum::middleware::from_fn(log_request))
 }
 fn data_routes() -> Router {
     Router::new()
