@@ -268,3 +268,33 @@ async fn oversize_body_is_rejected() {
         .expect("post compile body at the limit");
     assert_eq!(response.status(), reqwest::StatusCode::BAD_REQUEST);
 }
+
+#[test]
+fn operations_doc_states_the_upgrade_path() {
+    let doc = read("OPERATIONS.md");
+    assert!(
+        doc.contains("## Upgrade"),
+        "OPERATIONS.md must have the section ## Upgrade"
+    );
+    assert!(
+        doc.contains("stateless"),
+        "OPERATIONS.md must say the service is stateless"
+    );
+    assert!(
+        doc.contains("rollback"),
+        "OPERATIONS.md must describe the rollback"
+    );
+    assert!(
+        doc.contains("2.0.0"),
+        "OPERATIONS.md must tie the upgrade to 2.0.0"
+    );
+}
+
+#[test]
+fn operations_doc_upgrade_claim_matches_stability() {
+    let stability = read("STABILITY.md");
+    assert!(
+        stability.contains("Nothing here breaks before 2.0.0."),
+        "STABILITY.md must keep the promise that the upgrade path of OPERATIONS.md relies on"
+    );
+}

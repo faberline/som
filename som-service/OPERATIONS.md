@@ -36,6 +36,25 @@ There is no environment variable.
 A body over the limit gets HTTP 413 and the error code `REQUEST_TOO_LARGE`
 in the error envelope.
 
+## Upgrade
+
+`som-service` is stateless. It keeps no data, so an upgrade has no migration.
+
+To upgrade:
+
+1. Stop the old `serve`.
+2. Install the new binary.
+3. Start `serve`.
+
+A bundle that `compile` wrote with an older version stays valid for `generate`
+and `assemble` inside one major version. `STABILITY.md` promises that nothing
+in the public surface breaks before 2.0.0, and `tests/it/stability.rs` checks
+the public surface.
+
+A rollback is the same steps with the old binary.
+
+There is no upgrade test from a tag, because nothing is stored between versions.
+
 ## Runbook
 
 ### Port in use
