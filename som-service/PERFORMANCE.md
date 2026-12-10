@@ -12,7 +12,7 @@ Machine class: local machine, release build, concurrency 1
 | `POST /compile` | 1593.63 | 0.64 | 0.86 |
 | `POST /assemble` | 925.22 | 1.31 | 1.84 |
 
-The workload is `contract/task-status.cnl` and `tests/it/fixtures/defer-four.cnl`, one request at a time against an in-process `serve`; the best of 3 rounds of 400 requests per route.
+The workload is `contract/task-status.cnl` and `tests/it/fixtures/defer-four.cnl`, one request at a time against an in-process `serve`; the median of 5 rounds of 400 requests per route.
 
 ## Memory
 
