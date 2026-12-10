@@ -71,7 +71,11 @@ async fn log_request(
     let path = request.uri().path().to_owned();
     let response = next.run(request).await;
     let status = response.status().as_u16();
-    eprintln!("request method={method} path={path} status={status}");
+    use std::io::Write as _;
+    let _ = writeln!(
+        std::io::stderr(),
+        "request method={method} path={path} status={status}"
+    );
     response
 }
 pub fn router() -> Router {
